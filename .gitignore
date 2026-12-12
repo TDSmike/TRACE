@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+.env
+.DS_Store
+build/
+dist/
+outputs/
+data/
+weights/
+*.safetensors
+*.pt
+*.npz
