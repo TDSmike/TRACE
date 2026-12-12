@@ -1,5 +1,7 @@
 # Reading the demonstrations
 
+The opening film shows the mug failure trial at 30 fps. The two panels are synchronized crops of the simulator and layer-12 map. It retains all 520 frames, and the status changes at the first recorded alarm.
+
 The [interactive page](https://tdsmike.github.io/TRACE/#demo) shows nine recorded executions across five LIBERO-10 tasks. The recordings are qualitative examples. They do not estimate a success rate. A successful trial can end before the paired failure. Its last frame stays visible for comparison.
 
 | Task | Successes | Failures | First red alarm frame, starting at 1 |

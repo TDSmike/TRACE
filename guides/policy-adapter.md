@@ -12,7 +12,7 @@ The LIBERO implementation reads attention from the PyTorch action expert in open
 
 ## Fit and calibrate
 
-For ten tasks numbered 0 through 9, follow [the training recipe](../README.md#train-and-evaluate-a-detector). For another task inventory, adapt the partition in `scripts/train.py` and record all split IDs before training. Keep related recordings in the same split. Standardize maps using only the training set. Choose a checkpoint and alarm rule using validation data, then evaluate once on held-out data.
+For ten tasks numbered 0 through 9, follow [the training recipe](running.md#train-and-evaluate-a-detector). For another task inventory, adapt the partition in `scripts/train.py` and record all split IDs before training. Keep related recordings in the same split. Standardize maps using only the training set. Choose a checkpoint and alarm rule using validation data, then evaluate once on held-out data.
 
 ## Observe one episode
 
