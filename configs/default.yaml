@@ -1,0 +1,65 @@
+# Relative paths are resolved from the current working directory.
+paths:
+  data_root: data/attention          # per-episode .npz attention dumps
+  checkpoint: outputs/detector.pt             # written by scripts/train.py
+  output_dir: outputs
+  openpi_config: pi05_libero                  # openpi train-config name of the policy
+  policy_checkpoint: weights/pi05
+
+model:                        # architecture used when training from scratch
+  in_channels: 8              # attention heads, used as CNN input channels
+  embed_dim: 192              # per-frame CNN embedding width
+  d_model: 128
+  n_heads: 4
+  depth: 3
+  ffn: 256
+  dropout: 0.3
+
+data:
+  # Training-time spatial upper bound for action-attention maps; the effective value is saved in
+  # the detector checkpoint for online use. H < crop stays H x H (no padding), while H > crop is
+  # cropped to crop x crop. Use crop >= online.action_horizon to retain the complete map.
+  crop: 80
+  layer: 12                   # action-expert layer whose attention is captured
+  num_denoise_steps: 10       # flow-matching passes averaged into one map per replan
+  suite_filter: libero_10     # select a single suite for training
+  cache: true                 # cache preprocessed episodes next to the data
+
+training:
+  epochs: 20
+  batch_size: 16
+  lr: 1.0e-3
+  weight_decay: 3.0e-2
+  warmup_epochs: 10
+  n_per_task: 100             # training episodes per seen task
+  unseen_tasks: [0, 3, 9]     # held-out task ids; seen tasks are the complement in 0..9
+  lam_progress: 1.0           # auxiliary progress-loss weight
+  mono: 0.5                   # progress monotonicity regularizer
+  early_w: 0.0                # optional up-weighting of early failure frames
+  eval_every: 5
+  seed: 0
+
+online:
+  rule: auto                  # auto = use the per-suite rule stored in the detector checkpoint
+  thr: null                   # EWMA failure threshold; set with k and alpha for an explicit rule
+  k: null                     # consecutive above-threshold replans required to fire
+  alpha: null                 # EWMA weight on the newest failure probability
+  gate: null                  # fraction of max replans before arming; null/0.0 = no delay
+  replan_steps: 5             # predicted actions executed between policy queries
+
+  # Policy prediction horizon and captured attention-map size H. This explicitly overrides the
+  # horizon in paths.openpi_config. It is typically set to the policy checkpoint's training
+  # horizon, but can be changed explicitly to evaluate another prediction horizon.
+  # The experiments reported in the paper use H = 80. The CNN accepts other native H x H sizes;
+  # also raise data.crop when H > data.crop if the complete attention map should be retained.
+  action_horizon: 80
+
+  num_steps_wait: 10          # initial no-op simulator steps used to let the scene settle
+  resize_size: 224            # square image size supplied to the policy
+  seed: 7                     # rollout and flow-matching random seed
+  device: cuda:0              # policy and detector compute device
+
+optimization:
+  kv_cache: true              # incremental inference; false = re-encode the history each step
+  cuda_graph: true            # capture the per-step forward into one CUDA graph (needs GPU)
+  graph_max_len: 160          # ring-buffer capacity of the CUDA-graph step

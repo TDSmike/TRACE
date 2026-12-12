@@ -1,0 +1,57 @@
+cff-version: 1.2.0
+message: If you use TRACE, please cite the paper linked below.
+title: 'TRACE: Tracking Intra- and Inter-Chunk Evolution via Action-to-Action Attention for VLA Failure Detection'
+type: software
+version: 1.0.0
+repository-code: https://github.com/TDSmike/TRACE
+url: https://tdsmike.github.io/TRACE/
+license: MIT
+authors:
+- family-names: Shen
+  given-names: Mingxiang
+- family-names: Lyu
+  given-names: Tianhao
+- family-names: Fu
+  given-names: Yutong
+- family-names: Chen
+  given-names: Yuting
+- family-names: Li
+  given-names: Qingchen
+- family-names: Ding
+  given-names: Guanglei
+- family-names: Chen
+  given-names: Jiajia
+- family-names: Zhang
+  given-names: Yijia
+- family-names: He
+  given-names: Guanghui
+- family-names: Xu
+  given-names: Ningyi
+preferred-citation:
+  type: article
+  title: 'TRACE: Tracking Intra- and Inter-Chunk Evolution via Action-to-Action Attention for VLA Failure Detection'
+  authors:
+  - family-names: Shen
+    given-names: Mingxiang
+  - family-names: Lyu
+    given-names: Tianhao
+  - family-names: Fu
+    given-names: Yutong
+  - family-names: Chen
+    given-names: Yuting
+  - family-names: Li
+    given-names: Qingchen
+  - family-names: Ding
+    given-names: Guanglei
+  - family-names: Chen
+    given-names: Jiajia
+  - family-names: Zhang
+    given-names: Yijia
+  - family-names: He
+    given-names: Guanghui
+  - family-names: Xu
+    given-names: Ningyi
+  year: 2026
+  journal: arXiv
+  doi: 10.48550/arXiv.2612.06941
+  url: https://arxiv.org/abs/2612.06941

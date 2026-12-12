@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRACE · Online failure detection for VLA policies</title>
+<meta name="description" content="Explore nine recorded LIBERO rollouts, inspect action-to-action attention and reproduce TRACE failure detection results on CPU.">
+<meta property="og:title" content="TRACE · Online failure detection for VLA policies">
+<meta property="og:description" content="See how a robot’s attention changes before an alarm. Interactive demonstrations, paper and open-source code.">
+<meta property="og:image" content="https://tdsmike.github.io/TRACE/media/mug-failure1.jpg">
+<meta name="theme-color" content="#fbfaf8">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<script defer src="runs.js"></script><script defer src="site.js"></script>
+</head>
+<body>
+<header><nav class="wrap"><a class="brand" href="#top"><img alt="" src="mark.svg" width="33" height="33">TRACE</a>
+<div class="links"><a href="#demo">Demos</a><a href="#method">Method</a><a href="#results">Results</a><a href="#cite">Cite</a></div>
+<a class="repo" href="https://github.com/TDSmike/TRACE">GitHub ↗</a></nav></header>
+<main id="top">
+<section class="hero wrap">
+<h1>TRACE</h1>
+<h2>Tracking Intra- and Inter-Chunk Evolution<br class="wide"> via Action-to-Action Attention for VLA Failure Detection</h2>
+<p class="authors">Mingxiang Shen, Tianhao Lyu, Yutong Fu, Yuting Chen, Qingchen Li,<br class="wide"> Guanglei Ding, Jiajia Chen, Yijia Zhang, Guanghui He, Ningyi Xu</p>
+<div class="actions">
+<a class="primary" href="https://arxiv.org/abs/2612.06941"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v6h5M9 13h6M9 17h4"/></svg>Paper</a>
+<a href="https://github.com/TDSmike/TRACE"><svg viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>Code</a>
+<a href="https://huggingface.co/TDSMike/pi05-step20000"><svg viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>π₀.₅ policy</a>
+<a href="#cite"><svg viewBox="0 0 24 24"><path d="M10 6H4v6h6v2q0 4-6 4M20 6h-6v6h6v2q0 4-6 4"/></svg>BibTeX</a>
+</div>
+</section>
+<section id="demo" class="wrap">
+<div class="panel">
+<div class="panelHead">
+<div class="choices"><label class="sr" for="task">LIBERO task</label><select id="task">
+<option value="mug">Mug in microwave</option><option value="book">Book in caddy</option><option value="pots">Two moka pots</option><option value="basket">Groceries in basket</option><option value="stove">Stove and moka pot</option></select>
+<label for="trial" class="sr">Failed trial</label><select hidden id="trial"><option value="1">Failure 1</option><option value="2">Failure 2</option></select></div>
+<div class="seg" role="group" aria-label="Video view"><button data-view="layer" aria-pressed="true">Layer 12</button><button data-view="all" aria-pressed="false">All layers</button><button data-view="alarm" aria-pressed="false">Alarm &amp; progress</button></div>
+</div>
+<div class="pair">
+<figure><figcaption><span class="outcome"><i></i>Success</span><span class="status"></span></figcaption><video muted playsinline preload="metadata" poster="media/mug-success1.jpg" aria-label="Successful trial"></video></figure>
+<figure><figcaption><span class="outcome fail"><i></i>Failure</span><span class="status"></span></figcaption><video muted playsinline preload="metadata" poster="media/mug-failure1.jpg" aria-label="Failure recording"></video></figure>
+</div>
+<div class="transport">
+<button id="play" aria-label="Play" title="Play or pause"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8Z"/></svg></button>
+<output id="time">0 / 520</output>
+<label class="sr" for="seek">Recorded frame</label><input type="range" min="0" max="519" value="0" id="seek">
+<label for="speed" class="sr">Playback speed</label><select id="speed"><option value="0.5">0.5×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
+<button id="jump">Jump to alarm ↗</button>
+</div>
+<p id="hint" role="status"></p>
+</div>
+<p class="caption"><strong id="instruction">Put the yellow and white mug in the microwave and close it.</strong> <span id="note"></span> These are recorded LIBERO-10 trials. Views align by frame, and the shorter trial holds its last frame.</p>
+<noscript><p>Watch the <a href="media/mug-failure1-alarm.mp4">failure alarm</a> or <a href="media/mug-success1-layer.mp4">successful trial</a> directly.</p></noscript>
+</section>
+<div class="bodywrap">
+<section id="method">
+<p class="eyebrow">01 / Method</p><h2>What does a robot see in its own plan?</h2>
+<p class="lead">A robot can keep issuing plausible actions even after a grasp has gone wrong. TRACE looks inside the policy as it plans the next sequence of actions. The attention map shows which future actions depend on each other. Tracking how that pattern changes helps reveal when a task has stalled.</p>
+<div class="steps">
+<article><svg viewBox="0 0 132 68" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="38" y="5" width="50" height="50" rx="3"/><rect x="32" y="11" width="50" height="50" rx="3" fill="#faf7ff"/><path d="M35 14l43 43m-21-43 21 21m-43 0 21 21" stroke="#d27c9f" stroke-width="5"/></g></svg>
+<h3>Read the plan</h3><p>Capture eight attention heads in layer 12. Average ten denoising passes, keeping the heads separate. The video shows their mean for clarity.</p></article>
+<article><svg viewBox="0 0 132 68" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 33h106m-6-5 6 5-6 5"/><g fill="#faf7ff"><rect x="20" y="13" width="16" height="40" rx="3"/><rect x="49" y="13" width="16" height="40" rx="3"/><rect x="78" y="13" width="16" height="40" rx="3"/></g><path stroke="#da6380" stroke-width="4" d="M28 45V31M57 45V25M86 45V18"/></g></svg>
+<h3>Track the history</h3><p>A CNN encodes each map. A causal Transformer combines it with past replans to estimate task progress and the risk of failure.</p></article>
+<article><svg viewBox="0 0 132 68" aria-hidden="true"><path d="M15 24H120" stroke="#da6380" stroke-width="2" stroke-dasharray="4 4"/><path d="M15 46q27 19 48-3t28-24 28-7" stroke="currentColor" stroke-width="3" fill="none"/><circle cx="92" cy="18" r="5" fill="#da6380"/></svg>
+<h3>Raise an alarm</h3><p>Smooth the risk score and wait for consecutive threshold crossings. Calibrate the rule on validation trials before applying it to a new task.</p></article>
+</div>
+<p class="aside">The detector reuses one policy forward pass. The paper reports <strong>542,562 parameters</strong> and <strong>0.28 ms</strong> of added work per replan on an RTX 5090. The recorded demos use a passive monitor, so the robot continues after an alarm.</p>
+</section>
+<section id="results">
+<p class="eyebrow">02 / Results</p><h2>Failure detection on LIBERO-10</h2>
+<p class="lead">These are the three-seed means for TRACE with π₀.₅ in Table 1. The test set holds out tasks 0, 3 and 9. Each seed uses the same rule on validation and test.</p>
+<div class="tablewrap"><table><thead><tr><th>Split</th><th>Episodes</th><th>AUC</th><th>bACC</th><th>TWA</th></tr></thead><tbody>
+<tr><th>Seen validation</th><td>223</td><td>0.990</td><td>0.934</td><td>0.699</td></tr>
+<tr><th>Unseen test</th><td>315</td><td>0.964</td><td>0.864</td><td>0.616</td></tr></tbody></table></div>
+<p class="aside">AUC measures ranking across episodes. Balanced accuracy gives successes and failures equal weight. Time-weighted accuracy rewards earlier correct alarms. The validation rule maximizes TWA while keeping the false positive rate at or below 15% on validation.</p>
+<div class="replay"><h3>Verify all six numbers on CPU</h3><p>Replay the archived scores with NumPy. The release includes training and inference code for new detectors. The original trained detector and raw training maps are excluded.</p>
+<pre><code>git clone https://github.com/TDSmike/TRACE.git
+cd TRACE
+python -m pip install numpy
+python reproduction/table1_pi05/replay.py</code></pre><button class="copy">Copy commands</button></div>
+</section>
+<section id="cite"><p class="eyebrow">03 / Citation</p><h2>Cite TRACE</h2>
+<div class="bib"><pre><code id="bib"></code></pre><button class="copy">Copy BibTeX</button></div>
+</section></div>
+</main>
+<footer class="wrap"><strong>TRACE · 2026</strong><a href="https://github.com/TDSmike/TRACE/blob/main/NOTICE.md">Code &amp; media rights ↗</a><a href="#top">Back to top ↑</a></footer>
+</body></html>

@@ -1,0 +1,4 @@
+# suite  task_id  initial_state_index  policy_seed
+libero_10 0 0 7
+libero_10 3 0 7
+libero_10 9 0 7
